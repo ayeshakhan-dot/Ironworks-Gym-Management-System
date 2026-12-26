@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ironworks Gym · Management</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#07080a;--rubber:#101216;--iron:#181b21;--line:#2a2d35;--plate:#d9b56a;--plate2:#f4dc9f;--chalk:#f5f1e8;--steel:#9a9ca6;--ok:#3ecf9a;--warn:#f2b134;--bad:#ef5350}
+*{box-sizing:border-box;margin:0}:root{color-scheme:dark;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{background:#07080a}
+body{background:var(--ink);color:var(--chalk);font:15px/1.45 Barlow,system-ui,sans-serif;display:grid;grid-template-columns:230px 1fr;min-height:100vh}
+h1,h2,.tile b,.logo b{font-family:'Bebas Neue',Impact,sans-serif;font-weight:400;letter-spacing:.03em}
+aside{background:var(--rubber);border-right:1px solid var(--line);padding:22px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:18px}
+.logo{display:flex;align-items:center;gap:10px;padding:0 8px}.logo svg{width:44px}.logo b{font-size:28px;line-height:1}.logo small{display:block;color:var(--steel);font-size:12px}
+nav{display:flex;flex-direction:column;gap:2px}
+nav a{color:var(--steel);text-decoration:none;padding:10px 12px;border-radius:4px;border-left:3px solid transparent;font-weight:500}
+nav a:hover{color:var(--chalk);background:var(--iron)}nav a.cur{color:var(--chalk);background:var(--iron);border-left-color:var(--plate)}
+#live{margin-top:auto;color:var(--steel);font-size:13px;display:flex;align-items:center;gap:8px;padding:0 8px}
+#live i{width:8px;height:8px;border-radius:50%;background:var(--steel)}#live.on i{background:var(--ok);animation:p 1.8s infinite}
+@keyframes p{50%{box-shadow:0 0 0 6px #35c48a22}}
+main{padding:26px 3vw 60px;display:grid;gap:22px;align-content:start;min-width:0}
+.hero{display:grid;grid-template-columns:1fr 1.1fr;gap:20px;align-items:center;padding:28px 32px;border-radius:6px;background:radial-gradient(600px 260px at 90% 50%,#d9b56a26,transparent 70%),var(--rubber);border:1px solid var(--line);border-bottom:8px solid transparent;border-image:repeating-linear-gradient(135deg,var(--plate) 0 14px,var(--ink) 14px 28px) 8}
+.hero h1{font-size:clamp(56px,8vw,110px);line-height:.88}.hero p{color:var(--steel);margin-top:12px;max-width:34ch}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
+.tile{padding:18px 20px;border-radius:6px;border:1px solid var(--line);background:radial-gradient(circle at 100% 0,transparent 36px,#d9b56a24 37px 40px,transparent 41px 56px,#d9b56a18 57px 59px,transparent 60px),var(--rubber)}
+.tile b{font-size:46px;line-height:1;display:block}.tile span{color:var(--steel);font-size:13px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
+.panel{background:var(--rubber);border:1px solid var(--line);border-radius:6px;padding:20px}
+.panel h2{font-size:26px;margin-bottom:12px}
+h1.pg{font-size:48px;line-height:1}
+.li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.li:last-child{border:0}
+small{color:var(--steel);display:block}
+.frm{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;align-items:end}
+label{font-size:13px;color:var(--steel);display:grid;gap:5px}
+input,select,textarea{background:var(--ink);border:1px solid var(--line);color:var(--chalk);padding:10px;border-radius:4px;font:inherit;width:100%}
+input:focus,select:focus,button:focus-visible,textarea:focus{outline:2px solid var(--plate);outline-offset:1px}
+.btn{background:linear-gradient(180deg,var(--plate2),var(--plate));color:#150a05;border:0;border-radius:4px;padding:11px 16px;font:600 15px Barlow;cursor:pointer}.btn:hover{filter:brightness(1.1)}
+.sm{background:transparent;border:1px solid var(--line);color:var(--chalk);border-radius:4px;padding:5px 10px;font:500 13px Barlow;cursor:pointer}.sm:hover{border-color:var(--plate);color:var(--plate2)}.sm.d:hover{background:#ef535022;border-color:var(--bad);color:#ff8a80}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse}
+th{text-align:left;color:var(--steel);font-weight:500;font-size:13px;padding:9px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:11px 8px;border-bottom:1px solid var(--line);vertical-align:middle}td select{padding:6px;width:auto}
+.acts{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
+.tag{padding:2px 10px;border-radius:99px;font-size:12px;font-weight:600;border:1px solid}
+.t-active,.t-ok{color:var(--ok)}.t-soon,.t-frozen{color:var(--warn)}.t-expired,.t-repair{color:var(--bad)}
+.empty{color:var(--steel);padding:18px;text-align:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.av{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font:28px 'Bebas Neue';background:conic-gradient(var(--plate),var(--plate2),var(--plate));color:#150a05;margin-bottom:10px}
+.meter{height:8px;background:var(--iron);border-radius:4px;overflow:hidden;margin:8px 0}.meter i{display:block;height:100%;background:linear-gradient(90deg,var(--plate2),var(--plate))}
+.bars{display:flex;gap:10px;align-items:flex-end;height:180px;padding-top:20px}
+.bars div{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;min-width:0}
+.bars i{width:100%;background:linear-gradient(180deg,var(--plate2),var(--plate));border-radius:3px 3px 0 0;min-height:2px}.bars em{font-style:normal;font-size:12px}.bars span{color:var(--steel);font-size:12px}
+#toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,20px);background:var(--iron);border:1px solid var(--plate);padding:11px 20px;border-radius:4px;opacity:0;transition:.25s;pointer-events:none;z-index:9}#toast.on{opacity:1;transform:translate(-50%,0)}
+@media(max-width:860px){body{grid-template-columns:1fr}aside{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center}nav{flex-direction:row;overflow-x:auto;width:100%}nav a{white-space:nowrap;border-left:0;border-bottom:3px solid transparent}nav a.cur{border-bottom-color:var(--plate)}#live{margin:0 0 0 auto}.hero{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+[hidden]{display:none!important}aside{overflow-y:auto}#who{margin-top:auto;padding:0 8px;display:grid;gap:6px}#who+#live{margin-top:0}#who b{font-size:15px}
+#auth{position:fixed;inset:0;z-index:20;background:var(--ink);display:grid;grid-template-columns:1.1fr 1fr;overflow-y:auto}
+#auth .l{padding:6vw;display:flex;flex-direction:column;justify-content:center;gap:18px;background:radial-gradient(700px 400px at 20% 80%,#d9b56a30,transparent 70%),var(--rubber);border-right:8px solid transparent;border-image:repeating-linear-gradient(135deg,var(--plate) 0 14px,var(--ink) 14px 28px) 8}
+#auth .l h1{font-size:clamp(64px,9vw,130px);line-height:.88}#auth .l p{color:var(--steel);max-width:36ch}
+#auth .r{display:grid;place-items:center;padding:24px}#auth form{width:min(400px,100%);display:grid;gap:14px}
+.tabs{display:flex;gap:6px}.tabs button{flex:1;background:var(--iron);border:1px solid var(--line);color:var(--steel);padding:10px;border-radius:4px;font:600 15px Barlow;cursor:pointer}.tabs button.on{color:var(--chalk);border-color:var(--plate)}
+#aerr{color:#ff8a80;min-height:20px;font-size:14px}
+.lk{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}.lk>div{background:var(--rubber);border:1px solid var(--line);border-radius:6px;padding:14px;display:grid;gap:8px}.lk>div.t{border-color:var(--plate)}.lk b{font:40px 'Bebas Neue';font-weight:400}
+@media(max-width:860px){#auth{grid-template-columns:1fr}#auth .l{padding:28px;border-right:0}}
+nav a{display:flex;align-items:center;gap:10px}nav a svg{flex:none;opacity:.85}
+.pg{display:flex;align-items:center;gap:12px}.pg svg{color:var(--plate);flex:none}
+.lk>div{position:relative;padding-top:36px;background:linear-gradient(180deg,#1a1d23,var(--rubber))}
+.lk>div::before{content:'';position:absolute;left:14px;right:14px;top:12px;height:10px;background:repeating-linear-gradient(90deg,var(--line) 0 3px,transparent 3px 8px);border-radius:2px}
+.lk>div.t::after{content:'';position:absolute;right:12px;top:40px;width:8px;height:8px;border-radius:50%;background:var(--plate);box-shadow:0 0 10px var(--plate)}
+.panel svg.pic{display:block;margin-bottom:8px}
+main{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26'%3E%3Cpath d='M13 3l5 5-5 5-5-5zM0 16l5 5-5 5zM26 16l-5 5 5 5z' fill='%23d9b56a' fill-opacity='.05'/%3E%3C/svg%3E")}
+.hero svg{width:100%;height:auto}
+</style></head><body>
+<aside><div class="logo"><svg viewBox="0 0 64 32"><rect x="2" y="9" width="7" height="14" rx="2" fill="#d9b56a"/><rect x="11" y="4" width="8" height="24" rx="2" fill="#f4dc9f"/><rect x="19" y="14" width="26" height="4" fill="#8d93a0"/><rect x="45" y="4" width="8" height="24" rx="2" fill="#f4dc9f"/><rect x="55" y="9" width="7" height="14" rx="2" fill="#d9b56a"/></svg><div><b>IRONWORKS</b><small>Gym management</small></div></div>
+<nav id="nav"></nav><div id="who"></div><div id="live"><i></i>Live database · saved in this browser</div></aside>
+<main id="main"></main><div id="toast" role="status"></div><div id="auth" hidden></div>
+<script>
+(()=>{
+const TB=['members','attendance','trainers','classes','bookings','payments','equipment','notices','metrics','plans','lockers','products'],KEY='ironworks-db-v2';
+const td=(o=0)=>new Date(Date.now()+o*864e5).toISOString().slice(0,10);
+let S=null;const rd=()=>{try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}};
+const ins=(t,r)=>{r.id=String(S.n++);S.t[t].push(r);return r};
+const pay=(m,a,me,note)=>ins('payments',{member:m.id,name:m.name,amount:String(a),method:me||'Cash',date:td(),note});
+const sv=()=>{S.v++;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+function seed(){
+ const A=(t,r)=>ins(t,r),tr=[['Ayesha Khan','Strength & Conditioning','0300-1112233'],['Bilal Raza','HIIT & Boxing','0301-2223344'],['Sana Malik','Yoga & Mobility','0302-3334455']].map(([name,speciality,phone])=>A('trainers',{name,speciality,phone}).id);
+ const ms=[['Hamza Malik','0301-5550101','Elite',0,40,-120,178,82,8000],['Sara Ahmed','0302-5550102','Pro',1,5,-60,165,61,5000],['Usman Tariq','0303-5550103','Basic',1,-3,-33,172,90,3000],['Zainab Ali','0304-5550104','Pro',2,20,-10,160,55,5000]].map(x=>{const m=A('members',{name:x[0],phone:x[1],plan:x[2],trainer:tr[x[3]],expiry:td(x[4]),joined:td(x[5]),status:'active',height:String(x[6]),weight:String(x[7])});pay(m,x[8],'Card','Membership');return m});
+ [[85,-60],[83.5,-30],[82,-2]].forEach(([w,d])=>A('metrics',{member:ms[0].id,weight:String(w),date:td(d)}));
+ const c=A('classes',{title:'HIIT Burn',trainer:tr[1],day:'Mon',time:'18:00',cap:'12'});
+ A('classes',{title:'Power Yoga',trainer:tr[2],day:'Tue',time:'07:00',cap:'15'});A('classes',{title:'Strength 101',trainer:tr[0],day:'Wed',time:'19:00',cap:'10'});A('classes',{title:'Boxing Basics',trainer:tr[1],day:'Thu',time:'18:30',cap:'8'});
+ A('bookings',{class:c.id,member:ms[0].id,mname:ms[0].name});
+ A('plans',{member:ms[0].id,title:'Push Pull Legs',details:'Mon chest and triceps, Wed back and biceps, Fri legs. 4 x 10 reps.',date:td()});
+ for(let i=1;i<=12;i++)A('lockers',{no:String(i),member:''});
+ [['Whey Protein 2kg',9500,12],['Creatine 300g',4200,20],['Shaker Bottle',900,30],['Energy Bar Box',2400,8]].forEach(([name,price,stock])=>A('products',{name,price:String(price),stock:String(stock)}));
+ A('attendance',{member:ms[1].id,name:ms[1].name,tin:new Date().toISOString(),tout:''});
+ [['Treadmill',6,'ok'],['Squat Rack',4,'ok'],['Dumbbell Set (2-50kg)',2,'ok'],['Rowing Machine',3,'repair']].forEach(([name,qty,status])=>A('equipment',{name,qty:String(qty),status}));
+ A('notices',{text:'Welcome to Ironworks. Re-rack your weights and wipe down machines after use.',date:td()});A('notices',{text:'Ramadan timings start next week. Check the board at the front desk.',date:td(-1)});
+}
+function init(){S=rd();if(!S||!S.t){S={v:1,n:1,t:{},users:[],sess:{}};TB.forEach(t=>S.t[t]=[]);seed();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}}
+function sync(){const x=rd();if(x&&x.t&&x.v>S.v)S=x}
+function check(t,f){
+ if(t=='members'&&!f.name)return'Name is required';
+ if(t=='attendance'){const m=S.t.members.find(x=>x.id==f.member);if(!m)return'Member not found';if(m.status=='frozen')return'Membership is frozen';if(m.expiry<td())return'Membership expired. Renew first.';if(S.t.attendance.some(a=>a.member==f.member&&!a.tout))return'Already checked in';f.name=m.name}
+ if(t=='bookings'){const c=S.t.classes.find(x=>x.id==f.class),m=S.t.members.find(x=>x.id==f.member);if(!c||!m)return'Class or member not found';const b=S.t.bookings.filter(x=>x.class==f.class);if(b.some(x=>x.member==f.member))return'Already booked';if(b.length>=+c.cap)return'Class is full';f.mname=m.name}
+ return''}
+init();
+const sha=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))].map(b=>b.toString(16).padStart(2,'0')).join('');
+const rnd=()=>[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,'0')).join('');
+const rf=window.fetch.bind(window);
+window.fetch=async(u,o={})=>{
+ if(!String(u).startsWith('/api/'))return rf(u,o);
+ sync();const p=String(u).slice(5).split('?')[0].split('/').filter(Boolean),m=(o.method||'GET').toUpperCase(),f=o.body?Object.fromEntries(new URLSearchParams(o.body)):{},R=(b,s=200)=>new Response(JSON.stringify(b),{status:s});
+ if(m=='POST'&&(p[0]=='register'||p[0]=='login')){const em=(f.email||'').toLowerCase().trim(),u=S.users.find(x=>x.email==em);
+  const ok=u=>{const t=rnd();S.sess[t]=u.id;sv();return R({token:t,user:{id:u.id,name:u.name,email:u.email,role:u.role}})};
+  if(p[0]=='register'){if(!f.name||!em.includes('@'))return R({error:'Enter your name and a valid email'},400);if((f.password||'').length<6)return R({error:'Password needs at least 6 characters'},400);if(u)return R({error:'That email already has an account'},400);const salt=rnd(),n={id:String(S.n++),name:f.name,email:em,salt,hash:await sha(salt+':'+f.password),role:S.users.length?'staff':'admin'};S.users.push(n);return ok(n)}
+  if(!u||u.hash!=await sha(u.salt+':'+(f.password||'')))return R({error:'Wrong email or password'},401);return ok(u)}
+ const me=S.users.find(x=>x.id==S.sess[(o.headers||{})['X-Token']]);if(!me)return R({error:'Please sign in'},401);
+ if(p[0]=='me')return R({id:me.id,name:me.name,email:me.email,role:me.role});
+ if(p[0]=='users'){if(me.role!='admin')return R({error:'Admins only'},403);
+  if(m=='GET')return R(S.users.map(u=>({id:u.id,name:u.name,email:u.email,role:u.role})));
+  const u=S.users.find(x=>x.id==p[1]);if(!u||u.id==me.id)return R({error:'You can’t change your own account here'},400);
+  if(m=='PUT'){if(!['admin','staff'].includes(f.role))return R({error:'Invalid role'},400);u.role=f.role;sv();return R({ok:true})}
+  if(m=='DELETE'){S.users=S.users.filter(x=>x!=u);sv();return R({ok:true})}return R({error:'Unsupported'},405)}
+ if(p[0]=='ver')return R({v:S.v});
+ if(p[0]=='all'){const a={v:S.v};TB.forEach(t=>a[t]=S.t[t]);return R(a)}
+ const t=p[0];if(!TB.includes(t))return R({error:'Unknown table'},404);
+ if(m=='POST'){const fee=f.fee,me=f.method;delete f.fee;if(t=='members')delete f.method;const e=check(t,f);if(e)return R({error:e},400);const r=ins(t,f);if(t=='members'&&+fee>0)pay(r,fee,me,'Membership');sv();return R({ok:true})}
+ if(m=='PUT'){const r=S.t[t].find(x=>x.id==p[1]);if(!r)return R({error:'Not found'},404);const fee=f.fee,me=f.method;for(const k in f)if(!['fee','method','id'].includes(k))r[k]=f[k];if(t=='members'&&+fee>0)pay(r,fee,me,'Renewal');sv();return R({ok:true})}
+ if(m=='DELETE'){const id=p[1],cut=(tb,k)=>S.t[tb]=S.t[tb].filter(x=>x[k]!=id);cut(t,'id');if(t=='members'){cut('attendance','member');cut('bookings','member');cut('metrics','member');cut('plans','member');S.t.lockers.forEach(l=>{if(l.member==id)l.member=''})}if(t=='classes')cut('bookings','class');sv();return R({ok:true})}
+ return R({error:'Unsupported'},405)};
+})();
+</script>
+<script>
+const PRICE={Basic:3000,Pro:5000,Elite:8000},DAYS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+let MEMTOK='';const tok=()=>{try{return localStorage.getItem('iw-token')||MEMTOK}catch(e){return MEMTOK}},setTok=t=>{MEMTOK=t;try{t?localStorage.setItem('iw-token',t):localStorage.removeItem('iw-token')}catch(e){}};
+const _f=window.fetch;window.fetch=(u,o={})=>_f(u,{...o,headers:{...(o.headers||{}),'X-Token':tok()}});
+const NAV=[['dash','Dashboard'],['members','Members'],['att','Attendance'],['trainers','Trainers'],['classes','Classes'],['plans','Workout plans'],['lockers','Lockers'],['shop','Supplement shop'],['pay','Payments'],['gear','Equipment'],['prog','Progress'],['notes','Notice board'],['rep','Reports'],['staff','Staff accounts']],ADMIN=['pay','rep','staff'];
+const BAR=`<svg viewBox="0 0 640 300" role="img" aria-label="Lifter pressing a barbell in a spotlight"><defs><linearGradient id="gd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4dc9f"/><stop offset="1" stop-color="#b8903f"/></linearGradient><linearGradient id="sl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4dc9f" stop-opacity=".30"/><stop offset="1" stop-color="#f4dc9f" stop-opacity="0"/></linearGradient><linearGradient id="st" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e6e8ee"/><stop offset="1" stop-color="#6b7080"/></linearGradient></defs>
+<g fill="none" stroke="#d9b56a" stroke-opacity=".16"><circle cx="470" cy="140" r="124"/><circle cx="470" cy="140" r="94"/><circle cx="470" cy="140" r="62"/></g>
+<polygon points="285,0 355,0 540,262 100,262" fill="url(#sl)"/>
+<path d="M0 262h640" stroke="#2a2d35" stroke-width="2"/><path d="M0 282h640M60 262L-30 300M200 262L150 300M320 262v38M440 262L490 300M580 262L670 300" stroke="#2a2d35" stroke-width="1.4" fill="none"/>
+<rect x="150" y="68" width="340" height="7" rx="3" fill="url(#st)"/>
+<g fill="url(#gd)"><rect x="166" y="34" width="14" height="76" rx="3"/><rect x="182" y="46" width="10" height="52" rx="2"/><rect x="460" y="34" width="14" height="76" rx="3"/><rect x="448" y="46" width="10" height="52" rx="2"/></g>
+<g fill="url(#gd)" stroke="url(#gd)" stroke-linecap="round" stroke-linejoin="round"><circle cx="320" cy="106" r="15" stroke="none"/><rect x="305" y="124" width="30" height="68" rx="13" stroke="none"/><path d="M280 74L306 130M360 74L334 130M313 190L296 262M327 190L344 262" fill="none" stroke-width="13"/></g>
+<g fill="#181b21" stroke="url(#gd)" stroke-width="3"><circle cx="72" cy="238" r="24"/><circle cx="128" cy="248" r="16"/><rect x="508" y="231" width="15" height="31" rx="3"/><rect x="588" y="231" width="15" height="31" rx="3"/><rect x="523" y="243" width="65" height="7"/></g>
+<g fill="none" stroke="url(#gd)" stroke-width="7" stroke-linecap="round"><path d="M58 220C58 194 86 194 86 220"/><path d="M119 235C119 217 137 217 137 235" stroke-width="5"/></g></svg>`;
+const ICO={dash:'<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>',members:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-6 6.5-6s6.5 2.5 6.5 6"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c2.5 0 4.5 1.8 4.5 5"/>',att:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',trainers:'<path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/>',classes:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',plans:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h4"/>',lockers:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>',shop:'<path d="M5 8h14l-1 12H6zM9 8a3 3 0 016 0"/>',pay:'<rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M2.5 10h19"/>',gear:'<circle cx="12" cy="14" r="6.5"/><path d="M8.5 8.5C9 3 15 3 15.5 8.5"/>',prog:'<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>',notes:'<path d="M6 17v-6a6 6 0 0112 0v6l2 2H4zM10 21h4"/>',rep:'<path d="M5 20V10M12 20V4M19 20v-8"/>',staff:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4"/>'};
+const ic=(k,z=18)=>`<svg viewBox="0 0 24 24" width="${z}" height="${z}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[k]||''}</svg>`;
+const TUB=`<svg class="pic" viewBox="0 0 80 80" width="72" height="72" aria-hidden="true"><defs><linearGradient id="gt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4dc9f"/><stop offset="1" stop-color="#b8903f"/></linearGradient></defs><rect x="18" y="8" width="44" height="12" rx="3" fill="#2a2d35"/><rect x="14" y="20" width="52" height="52" rx="8" fill="#181b21" stroke="url(#gt)" stroke-width="2.5"/><rect x="14" y="36" width="52" height="20" fill="url(#gt)"/><path d="M26 46h28" stroke="#07080a" stroke-width="4" stroke-linecap="round"/></svg>`;
+let ME=null,MODE='in',D={},VER=0,view=location.hash.slice(1)||'dash',q='',flt='all',pm='',pend=0;
+const $=s=>document.querySelector(s),rs=n=>'Rs '+Number(n||0).toLocaleString(),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const today=(o=0)=>new Date(Date.now()+o*864e5).toISOString().slice(0,10),addD=(d,n)=>new Date(new Date(d).getTime()+n*864e5).toISOString().slice(0,10);
+const mem=id=>D.members.find(m=>m.id==id),tr=id=>D.trainers.find(t=>t.id==id),dl=m=>Math.round((new Date(m.expiry)-new Date(today()))/864e5);
+const st=m=>m.status=='frozen'?'frozen':dl(m)<0?'expired':dl(m)<=7?'soon':'active';
+const fmt=t=>t?new Date(t).toLocaleString([],{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2400)}
+async function call(m,p,d){const r=await fetch('/api/'+p,{method:m,headers:{'Content-Type':'application/x-www-form-urlencoded'},body:d?new URLSearchParams(d):undefined});if(r.status==401){showAuth();throw new Error('Please sign in')}const j=await r.json();if(!r.ok)throw new Error(j.error);return j}
+async function act(m,p,d,ok){try{await call(m,p,d);ok&&toast(ok);await load(1)}catch(e){toast(e.message)}}
+async function load(f){const r=await fetch('/api/all');if(r.status==401)return showAuth();D=await r.json();VER=D.v;if(ME&&ME.role=='admin'){const u=await fetch('/api/users');D.users=u.ok?await u.json():[]}render(f)}
+setInterval(async()=>{if(!ME)return;try{const r=await fetch('/api/ver');if(r.status==401)return showAuth();const v=(await r.json()).v;$('#live').className='on';if(v!=VER)load(0)}catch(e){$('#live').className=''}},2000);
+const busy=()=>/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName);
+document.addEventListener('focusout',()=>setTimeout(()=>{if(pend&&!busy()){pend=0;render(1)}},60));
+addEventListener('hashchange',()=>{view=location.hash.slice(1)||'dash';render(1)});
+const upd=(t,id,d,m)=>act('PUT',t+'/'+id,d,m),del=(t,id,msg)=>confirm(msg||'Delete this record?')&&act('DELETE',t+'/'+id,0,'Deleted');
+const checkin=id=>act('POST','attendance',{member:id,tin:new Date().toISOString(),tout:''},'Checked in'),out=id=>upd('attendance',id,{tout:new Date().toISOString()},'Checked out');
+const post=(e,t,fn)=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));fn&&fn(f);act('POST',t,f,'Saved');e.target.reset()};
+const fld=([n,l,t,x])=>{let c;if(Array.isArray(t))c=`<select name="${n}">${t.map(o=>{const[a,b]=Array.isArray(o)?o:[o,o];return`<option value="${a}">${E(b)}</option>`}).join('')}</select>`;else c=`<input name="${n}" type="${t||'text'}" ${x||''}>`;return`<label>${l}${c}</label>`};
+const frm=(fs,h,b)=>`<form class="panel frm" onsubmit="${h}">${fs.map(fld).join('')}<button class="btn">${b}</button></form>`;
+const tbl=(hs,rows)=>`<div class="panel scroll"><table><thead><tr>${hs.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows||`<tr><td colspan="9" class="empty">Nothing here yet.</td></tr>`}</tbody></table></div>`;
+const mOpts=()=>[['','Choose member'],...D.members.map(m=>[m.id,m.name])],tOpts=()=>[['','No trainer'],...D.trainers.map(t=>[t.id,t.name])];
+const bars=a=>{const mx=Math.max(1,...a.map(i=>i[1]));return`<div class="bars">${a.map(([l,v,t])=>`<div><em>${t??v}</em><i style="height:${v/mx*80}%"></i><span>${l}</span></div>`).join('')}</div>`};
+function csv(n,rows){const t=rows.map(r=>r.map(c=>'"'+String(c??'').replace(/"/g,'""')+'"').join(',')).join('\n'),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download=n;a.click()}
+const renew=id=>{const m=mem(id),n=+prompt('Renew '+m.name+' for how many months?','1');if(n>0)upd('members',id,{expiry:addD(dl(m)>0?m.expiry:today(),30*n),fee:PRICE[m.plan]*n,method:'Cash'},'Renewed and invoiced')};
+const addMember=e=>post(e,'members',f=>{const n=+f.months;f.fee=PRICE[f.plan]*n;f.expiry=today(30*n);f.joined=today();f.status='active';f.method='Cash';delete f.months});
+const book=c=>{const v=$('#bk'+c).value;v&&act('POST','bookings',{class:c,member:v},'Class booked')};
+const mrow=m=>{const s=st(m);return`<tr><td><b>${E(m.name)}</b><small>${E(m.phone)} · since ${m.joined}</small></td>
+<td><select onchange="upd('members',${m.id},{plan:this.value},'Plan updated')">${Object.keys(PRICE).map(p=>`<option${p==m.plan?' selected':''}>${p}</option>`).join('')}</select></td>
+<td><select onchange="upd('members',${m.id},{trainer:this.value},'Trainer assigned')">${tOpts().map(([a,b])=>`<option value="${a}"${a==m.trainer?' selected':''}>${E(b)}</option>`).join('')}</select></td>
+<td>${m.expiry}<small>${dl(m)<0?-dl(m)+' days ago':dl(m)+' days left'}</small></td><td><span class="tag t-${s}">${s}</span></td>
+<td><div class="acts"><button class="sm" onclick="checkin(${m.id})">Check in</button><button class="sm" onclick="renew(${m.id})">Renew</button><button class="sm" onclick="upd('members',${m.id},{status:'${m.status=='frozen'?'active':'frozen'}'},'Status changed')">${m.status=='frozen'?'Unfreeze':'Freeze'}</button><button class="sm d" onclick="del('members',${m.id},'Remove ${E(m.name).replace(/&#39;/g,'')} and their records?')">Remove</button></div></td></tr>`};
+function drawM(){const l=D.members.filter(m=>(m.name+m.phone).toLowerCase().includes(q.toLowerCase())&&(flt=='all'||st(m)==flt));$('#mrows').innerHTML=l.map(mrow).join('')||'<tr><td colspan="6" class="empty">No members match.</td></tr>'}
+const V={
+dash(){const ins=D.attendance.filter(a=>!a.tout),ok=D.members.filter(m=>st(m)!='frozen'&&dl(m)>=0),soon=ok.filter(m=>dl(m)<=7),mo=today().slice(0,7),rev=D.payments.filter(p=>p.date.startsWith(mo)).reduce((s,p)=>s+ +p.amount,0),td=D.attendance.filter(a=>a.tin.startsWith(today())).length;
+const cls=[...D.classes].sort((a,b)=>DAYS.indexOf(a.day)-DAYS.indexOf(b.day)||a.time.localeCompare(b.time)).slice(0,4);
+return`<section class="hero"><div><h1>Ironworks<br>Gym</h1><p>Every rep, member and rupee on one live floor board.</p></div>${BAR}</section>
+<div class="tiles">${[['Members',D.members.length],['Active',ok.length],['Expiring in 7 days',soon.length],['On the floor now',ins.length],['Check-ins today',td],['Revenue this month',rs(rev)]].map(([l,v])=>`<div class="tile"><b>${v}</b><span>${l}</span></div>`).join('')}</div>
+<div class="cols"><div class="panel"><h2>On the floor now</h2>${ins.map(a=>`<div class="li"><span>${E(a.name)}<small>since ${fmt(a.tin)}</small></span><button class="sm" onclick="out(${a.id})">Check out</button></div>`).join('')||'<p class="empty">The floor is empty.</p>'}</div>
+<div class="panel"><h2>Expiring within 7 days</h2>${soon.map(m=>`<div class="li"><span>${E(m.name)}<small>${dl(m)} days left · ${m.plan}</small></span><button class="sm" onclick="renew(${m.id})">Renew</button></div>`).join('')||'<p class="empty">No renewals due.</p>'}</div>
+<div class="panel"><h2>Upcoming classes</h2>${cls.map(c=>`<div class="li"><span>${E(c.title)}<small>${c.day} ${c.time} · ${D.bookings.filter(b=>b.class==c.id).length}/${c.cap} booked</small></span></div>`).join('')||'<p class="empty">No classes scheduled.</p>'}</div>
+<div class="panel"><h2>Notice board</h2>${D.notices.slice(-3).reverse().map(n=>`<div class="li"><span>${E(n.text)}<small>${n.date}</small></span></div>`).join('')||'<p class="empty">No notices.</p>'}</div></div>`},
+members(){return`<h1 class="pg">Members</h1>${frm([['name','Full name','text','required'],['phone','Phone','text'],['plan','Plan',Object.entries(PRICE).map(([p,v])=>[p,p+' · '+rs(v)+'/mo'])],['months','Length',[['1','1 month'],['3','3 months'],['6','6 months'],['12','12 months']]],['trainer','Trainer',tOpts()],['height','Height (cm)','number'],['weight','Weight (kg)','number','step="0.1"']],'addMember(event)','Add member')}
+<div class="panel frm"><label>Search<input id="qs" placeholder="Name or phone" value="${E(q)}" oninput="q=this.value;drawM()"></label><label>Status<select onchange="flt=this.value;drawM()">${['all','active','soon','expired','frozen'].map(o=>`<option${o==flt?' selected':''}>${o}</option>`).join('')}</select></label></div>
+${tbl(['Member','Plan','Trainer','Expires','Status',''],'<tbody id="mrows"></tbody>').replace('<tbody><tbody id="mrows"></tbody></tbody>','<tbody id="mrows"></tbody>')}`},
+att(){return`<h1 class="pg">Attendance</h1>${frm([['member','Member',mOpts()]],"post(event,'attendance',f=>{f.tin=new Date().toISOString();f.tout=''})",'Check in')}
+${tbl(['Member','In','Out','Time'],[...D.attendance].reverse().slice(0,40).map(a=>`<tr><td>${E(a.name)}</td><td>${fmt(a.tin)}</td><td>${a.tout?fmt(a.tout):`<button class="sm" onclick="out(${a.id})">Check out</button>`}</td><td>${a.tout?Math.round((new Date(a.tout)-new Date(a.tin))/6e4)+' min':'In gym'}</td></tr>`).join(''))}`},
+trainers(){return`<h1 class="pg">Trainers</h1>${frm([['name','Name','text','required'],['speciality','Speciality','text'],['phone','Phone','text']],"post(event,'trainers')",'Add trainer')}
+<div class="grid">${D.trainers.map(t=>`<div class="panel"><div class="av">${E(t.name[0])}</div><h2>${E(t.name)}</h2><small>${E(t.speciality)} · ${E(t.phone)}</small><p style="margin:10px 0">${D.members.filter(m=>m.trainer==t.id).length} clients · ${D.classes.filter(c=>c.trainer==t.id).length} classes</p><button class="sm d" onclick="del('trainers',${t.id})">Remove</button></div>`).join('')||'<p class="empty">No trainers.</p>'}</div>`},
+classes(){const cl=[...D.classes].sort((a,b)=>DAYS.indexOf(a.day)-DAYS.indexOf(b.day)||a.time.localeCompare(b.time));
+return`<h1 class="pg">Classes</h1>${frm([['title','Class name','text','required'],['trainer','Trainer',tOpts()],['day','Day',DAYS],['time','Time','time','required'],['cap','Capacity','number','value="12" min="1"']],"post(event,'classes')",'Schedule class')}
+<div class="grid">${cl.map(c=>{const bk=D.bookings.filter(b=>b.class==c.id);return`<div class="panel"><h2>${E(c.title)}</h2><small>${c.day} ${c.time} · ${E(tr(c.trainer)?.name||'No trainer')}</small><div class="meter"><i style="width:${Math.min(100,bk.length/c.cap*100)}%"></i></div><small>${bk.length}/${c.cap} booked</small>
+<div style="display:flex;gap:6px;margin:10px 0"><select id="bk${c.id}">${mOpts().map(([a,b])=>`<option value="${a}">${E(b)}</option>`).join('')}</select><button class="sm" onclick="book(${c.id})">Book</button></div>
+${bk.map(b=>`<div class="li"><span>${E(b.mname)}</span><button class="sm d" onclick="act('DELETE','bookings/${b.id}',0,'Booking cancelled')">Cancel</button></div>`).join('')}<button class="sm d" style="margin-top:10px" onclick="del('classes',${c.id})">Delete class</button></div>`}).join('')||'<p class="empty">No classes.</p>'}</div>`},
+pay(){const tot=D.payments.reduce((s,p)=>s+ +p.amount,0);return`<h1 class="pg">Payments · ${rs(tot)} collected</h1>${frm([['member','Member',mOpts()],['amount','Amount (Rs)','number','required min="1"'],['method','Method',['Cash','Card','Bank transfer','Easypaisa/JazzCash']],['note','Note','text','value="Personal training"']],"post(event,'payments',f=>{f.name=mem(f.member)?.name||'Walk-in';f.date=today()})",'Record payment')}
+${tbl(['Date','Member','Amount','Method','Note'],[...D.payments].reverse().map(p=>`<tr><td>${p.date}</td><td>${E(p.name)}</td><td>${rs(p.amount)}</td><td>${E(p.method)}</td><td>${E(p.note)}</td></tr>`).join(''))}`},
+gear(){return`<h1 class="pg">Equipment</h1>${frm([['name','Equipment','text','required'],['qty','Quantity','number','value="1" min="1"']],"post(event,'equipment',f=>{f.status='ok'})",'Add equipment')}
+${tbl(['Item','Qty','Condition',''],D.equipment.map(g=>`<tr><td>${E(g.name)}</td><td>${g.qty}</td><td><span class="tag t-${g.status}">${g.status=='ok'?'In service':'Needs repair'}</span></td><td><div class="acts"><button class="sm" onclick="upd('equipment',${g.id},{status:'${g.status=='ok'?'repair':'ok'}'},'Condition updated')">${g.status=='ok'?'Report fault':'Mark fixed'}</button><button class="sm d" onclick="del('equipment',${g.id})">Remove</button></div></td></tr>`).join(''))}`},
+prog(){const m=mem(pm),ms=D.metrics.filter(x=>x.member==pm).sort((a,b)=>a.date.localeCompare(b.date));const w=ms.map(x=>+x.weight),bmi=m&&m.height&&w.length?(w.at(-1)/((m.height/100)**2)).toFixed(1):'–';
+return`<h1 class="pg">Progress</h1><div class="panel frm"><label>Member<select onchange="pm=this.value;render(1)">${mOpts().map(([a,b])=>`<option value="${a}"${a==pm?' selected':''}>${E(b)}</option>`).join('')}</select></label></div>
+${m?frm([['weight','Weight today (kg)','number','required step="0.1"']],`post(event,'metrics',f=>{f.member=pm;f.date=today()})`,'Log weight')+`<div class="tiles"><div class="tile"><b>${w.at(-1)??'–'} kg</b><span>Current weight</span></div><div class="tile"><b>${w.length>1?(w.at(-1)-w[0]).toFixed(1):'0'} kg</b><span>Change since first log</span></div><div class="tile"><b>${bmi}</b><span>BMI (height ${m.height||'?'} cm)</span></div></div><div class="panel"><h2>Weight history</h2>${ms.length?bars(ms.map(x=>[x.date.slice(5),+x.weight])):'<p class="empty">No logs yet.</p>'}</div>`:'<p class="empty">Choose a member to see their progress.</p>'}`},
+notes(){return`<h1 class="pg">Notice board</h1>${frm([['text','Announcement','text','required placeholder="Write a notice for members and staff"']],"post(event,'notices',f=>{f.date=today()})",'Post notice')}
+<div class="panel">${[...D.notices].reverse().map(n=>`<div class="li"><span>${E(n.text)}<small>${n.date}</small></span><button class="sm d" onclick="del('notices',${n.id})">Delete</button></div>`).join('')||'<p class="empty">No notices.</p>'}</div>`},
+rep(){const ms=[...Array(6)].map((_,i)=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-5+i);return d.toISOString().slice(0,7)}),dys=[...Array(7)].map((_,i)=>today(i-6));
+const plan=Object.keys(PRICE).map(p=>[p,D.members.filter(m=>m.plan==p).length]);
+return`<h1 class="pg">Reports</h1><div class="cols"><div class="panel"><h2>Revenue, last 6 months</h2>${bars(ms.map(m=>{const v=D.payments.filter(p=>p.date.startsWith(m)).reduce((s,p)=>s+ +p.amount,0);return[m.slice(5),v,v?Math.round(v/1000)+'k':'0']}))}</div>
+<div class="panel"><h2>Check-ins, last 7 days</h2>${bars(dys.map(d=>[d.slice(5),D.attendance.filter(a=>a.tin.startsWith(d)).length]))}</div>
+<div class="panel"><h2>Members by plan</h2>${bars(plan)}</div>
+<div class="panel"><h2>Export data</h2><p style="color:var(--steel);margin-bottom:14px">Download spreadsheets for accounting or backup.</p><div class="acts" style="justify-content:flex-start"><button class="btn" onclick="csv('members.csv',[['Name','Phone','Plan','Joined','Expiry','Status'],...D.members.map(m=>[m.name,m.phone,m.plan,m.joined,m.expiry,st(m)])])">Members CSV</button><button class="btn" onclick="csv('payments.csv',[['Date','Member','Amount','Method','Note'],...D.payments.map(p=>[p.date,p.name,p.amount,p.method,p.note])])">Payments CSV</button></div></div></div>`}};
+Object.assign(V,{
+plans(){return`<h1 class="pg">Workout plans</h1>${frm([['member','Member',mOpts()],['title','Plan title','text','required placeholder="Push / Pull / Legs"'],['details','Details','text','required placeholder="Mon chest, Wed back, Fri legs. 4 x 10 reps."']],"post(event,'plans',f=>{f.date=today()})",'Assign plan')}
+<div class="grid">${[...D.plans].reverse().map(p=>`<div class="panel"><small>${p.date} · ${E(mem(p.member)?.name||'Removed member')}</small><h2>${E(p.title)}</h2><p>${E(p.details)}</p><button class="sm d" style="margin-top:10px" onclick="del('plans',${p.id})">Delete</button></div>`).join('')||'<p class="empty">No plans assigned yet.</p>'}</div>`},
+lockers(){const L=[...D.lockers].sort((a,b)=>a.no-b.no);return`<h1 class="pg">Lockers</h1>${frm([['no','Locker number','number','required min="1"']],"post(event,'lockers',f=>{f.member=''})",'Add locker')}
+<div class="lk">${L.map(l=>{const m=mem(l.member);return`<div class="${m?'t':''}"><b>${E(l.no)}</b><small>${m?E(m.name):'Free'}</small>${m?`<button class="sm" onclick="upd('lockers',${l.id},{member:''},'Locker released')">Release</button>`:`<select onchange="this.value&&upd('lockers',${l.id},{member:this.value},'Locker assigned')">${mOpts().map(([a,b])=>`<option value="${a}">${a?E(b):'Assign to…'}</option>`).join('')}</select>`}<button class="sm d" onclick="del('lockers',${l.id})">Remove</button></div>`}).join('')||'<p class="empty">No lockers.</p>'}</div>`},
+shop(){return`<h1 class="pg">Supplement shop</h1>${frm([['name','Product','text','required'],['price','Price (Rs)','number','required min="1"'],['stock','Stock','number','required min="0"']],"post(event,'products')",'Add product')}
+<div class="grid">${D.products.map(p=>`<div class="panel">${TUB}<h2>${E(p.name)}</h2><p>${rs(p.price)}</p><div class="meter"><i style="width:${Math.min(100,p.stock*5)}%"></i></div><small>${p.stock} in stock</small><div class="acts" style="justify-content:flex-start;margin-top:12px"><button class="btn" onclick="sell(${p.id})">Sell 1</button><button class="sm" onclick="restock(${p.id})">Restock</button><button class="sm d" onclick="del('products',${p.id})">Remove</button></div></div>`).join('')||'<p class="empty">No products.</p>'}</div>`},
+staff(){return`<h1 class="pg">Staff accounts</h1><p style="color:var(--steel)">People who can sign in. Staff run the front desk; admins also see payments, reports and accounts.</p>${tbl(['Name','Email','Role',''],(D.users||[]).map(u=>`<tr><td>${E(u.name)}${u.id==ME.id?' <small style="display:inline">(you)</small>':''}</td><td>${E(u.email)}</td><td><select ${u.id==ME.id?'disabled':''} onchange="act('PUT','users/${u.id}',{role:this.value},'Role updated')">${['admin','staff'].map(r=>`<option${r==u.role?' selected':''}>${r}</option>`).join('')}</select></td><td>${u.id==ME.id?'':`<button class="sm d" onclick="del('users',${u.id},'Remove this account?')">Remove</button>`}</td></tr>`).join(''))}`}});
+async function sell(id){const p=D.products.find(x=>x.id==id);if(+p.stock<1)return toast('Out of stock');try{await call('PUT','products/'+id,{stock:p.stock-1});await call('POST','payments',{member:'',name:'Walk-in',amount:p.price,method:'Cash',date:today(),note:'Shop: '+p.name});toast('Sold '+p.name);await load(1)}catch(e){toast(e.message)}}
+const restock=id=>{const p=D.products.find(x=>x.id==id),n=+prompt('Add how many units of '+p.name+'?','10');n>0&&upd('products',id,{stock:+p.stock+n},'Stock updated')};
+function showAuth(){ME=null;const a=$('#auth');a.hidden=false;a.innerHTML=`<div class="l">${BAR}<h1>Ironworks<br>Gym</h1><p>Staff portal. Sign in to run the floor, or create the owner account the first time.</p></div><div class="r"><form onsubmit="return doAuth(event)"><div class="tabs"><button type="button" class="${MODE=='in'?'on':''}" onclick="MODE='in';showAuth()">Sign in</button><button type="button" class="${MODE=='up'?'on':''}" onclick="MODE='up';showAuth()">Create account</button></div>${MODE=='up'?fld(['name','Full name','text','required autocomplete="name"']):''}${fld(['email','Email','email','required autocomplete="email"'])}${fld(['password','Password','password','required minlength="6" autocomplete="'+(MODE=='in'?'current-password':'new-password')+'"'])}<div id="aerr" role="alert"></div><button class="btn">${MODE=='in'?'Sign in':'Create account'}</button><small>${MODE=='in'?'New here? Create an account first. The first account becomes the owner (admin).':'Passwords need at least 6 characters.'}</small></form></div>`}
+async function doAuth(e){e.preventDefault();const f=Object.fromEntries(new FormData(e.target));try{const r=await fetch('/api/'+(MODE=='in'?'login':'register'),{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(f)});const j=await r.json();if(!r.ok){$('#aerr').textContent=j.error;return false}setTok(j.token);ME=j.user;$('#auth').hidden=true;view=location.hash.slice(1)||'dash';toast('Welcome, '+ME.name);await load(1)}catch(x){$('#aerr').textContent='Server not reachable'}return false}
+const logout=()=>{setTok('');D={};showAuth()};
+function render(f){if(!ME||!D.members)return;if(!f&&busy()){pend=1;return}pend=0;if(ADMIN.includes(view)&&ME.role!='admin')view='dash';
+$('#who').innerHTML=`<b>${E(ME.name)}</b><small>${ME.role=='admin'?'Owner / admin':'Staff'}</small><button class="sm" onclick="logout()">Sign out</button>`;
+$('#nav').innerHTML=NAV.filter(([k])=>ME.role=='admin'||!ADMIN.includes(k)).map(([k,l])=>`<a href="#${k}" class="${k==view?'cur':''}">${ic(k)}${l}</a>`).join('');$('#main').innerHTML=(V[view]||V.dash)();const hd=$('#main .pg');hd&&hd.insertAdjacentHTML('afterbegin',ic(view,36));if(view=='members')drawM()}
+(async()=>{try{if(!tok())return showAuth();const r=await fetch('/api/me');if(!r.ok)return showAuth();ME=await r.json();await load(1)}catch(e){toast('Server not reachable')}})();
+</script></body></html>
